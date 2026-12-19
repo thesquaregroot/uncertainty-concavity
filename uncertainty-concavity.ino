@@ -101,78 +101,85 @@ public:
 };
 
 // Using FIR filters for both smoothing and derivative calculations
-// A gaussian function is used as a smoothing filter (f0), and its derivatives are used to generate derivative filters (f1/f2/f3)
-// This performed better than smoothing and then performing derivative calculations using finite difference methods afterward
-// see: filter_design.m
-#define FILTER_SIZE_0 11
-#define FILTER_SIZE_1 11
-#define FILTER_SIZE_2 11
-#define FILTER_SIZE_3 11
-#define FILTER_BUFFER_SIZE FILTER_SIZE_3
-
+// See filter_design.m for more details
+template<size_t SIZE>
 class FIRFilter {
 private:
-  int _length;
   double* _coefficients;
 
 public:
-  FIRFilter(const int length, const vector<double> coef) {
-    _length = length;
-    _coefficients = new double[_length];
-    for (int i=0; i<length; i++) {
+  FIRFilter(const double coef[SIZE]) {
+    _coefficients = new double[SIZE];
+    for (int i=0; i<SIZE; i++) {
       _coefficients[i] = coef[i];
     }
   }
 
   template <size_t S>
   double process(const RingBuffer<S>& signal) {
-    static_assert(S >= FILTER_BUFFER_SIZE, "Invalid buffer size.");
+    static_assert(S >= SIZE, "Invalid buffer size.");
     double value = 0.0;
-    for (int i=0; i<_length; i++) {
+    for (int i=0; i<SIZE; i++) {
       value += _coefficients[i] * signal.last(i);
     }
     return value;
   }
 };
 
-FIRFilter f0(FILTER_SIZE_0, {
-  0.022794181, 0.088921617, 0.25634015, 0.54607443, 0.85963276, 1, 0.85963276, 0.54607443, 0.25634015, 0.088921617, 0.022794181
+#define FILTER_SIZE_LOW 41
+
+FIRFilter<FILTER_SIZE_LOW> f0_low((double[FILTER_SIZE_LOW]) {
+  0.00011268644, 0.00024582235, 0.0005152278, 0.0010375414, 0.0020074271, 0.0037316625, 0.0066648927, 0.011437002, 0.018856428, 0.029869977, 0.045460956, 0.066476856, 0.093396498, 0.12607209, 0.16350668, 0.20374187, 0.24392331, 0.28057859, 0.31008729, 0.32926202, 0.33591356, 0.32926202, 0.31008729, 0.28057859, 0.24392331, 0.20374187, 0.16350668, 0.12607209, 0.093396498, 0.066476856, 0.045460956,0.029869977, 0.018856428, 0.011437002, 0.0066648927, 0.0037316625, 0.0020074271, 0.0010375414, 0.0005152278, 0.00024582235, 0.00011268644
 });
-FIRFilter f1(FILTER_SIZE_1, {
-  0.062683997, 0.19562756, 0.42296125, 0.60068187, 0.47279802, -0, -0.47279802, -0.60068187, -0.42296125, -0.19562756, -0.062683997
+FIRFilter<FILTER_SIZE_LOW> f1_low((double[FILTER_SIZE_LOW]) {
+  0.00063745086, 0.0013210523, 0.002623112, 0.0049888378, 0.009084579, 0.015832105, 0.026391631, 0.042053348, 0.064000845, 0.092933567, 0.12858302, 0.16922247, 0.21133217, 0.24961002, 0.27748007, 0.28813455, 0.27596775, 0.23807885, 0.17541188, 0.093129373, -0, -0.093129373, -0.17541188, -0.23807885, -0.27596775, -0.28813455, -0.27748007, -0.24961002, -0.21133217, -0.16922247, -0.12858302, -0.092933567, -0.064000845, -0.042053348, -0.026391631, -0.015832105, -0.009084579, -0.0049888378, -0.002623112, -0.0013210523, -0.00063745086
 });
-FIRFilter f2(FILTER_SIZE_2, {
-  0.1609839, 0.38591982, 0.56971599, 0.38771284, -0.16977747, -0.5, -0.16977747, 0.38771284, 0.56971599, 0.38591982, 0.1609839
+FIRFilter<FILTER_SIZE_LOW> f2_low((double[FILTER_SIZE_LOW]) {
+  0.0019517887, 0.0038149646, 0.0071154167, 0.012651418, 0.021418134, 0.034471662, 0.052640394,0.076068444, 0.10364211, 0.13244513, 0.15748155, 0.17194453, 0.16823837, 0.13975265, 0.083072647, 0,-0.10139713, -0.20735016, -0.30076904, -0.36499149, -0.38788001, -0.36499149, -0.30076904, -0.20735016, -0.10139713, 0, 0.083072647, 0.13975265, 0.16823837, 0.17194453, 0.15748155, 0.13244513, 0.10364211, 0.076068444, 0.052640394, 0.034471662, 0.021418134, 0.012651418, 0.0071154167, 0.0038149646, 0.0019517887
 });
-/*FIRFilter f3(FILTER_SIZE_3, {
-  0.38002173, 0.65339605, 0.51707013, -0.17419774, -0.56617563, 0, 0.56617563, 0.17419774, -0.51707013, -0.65339605, -0.38002173
-});*/
+
+#define FILTER_SIZE_HIGH 11
+
+FIRFilter<FILTER_SIZE_HIGH> f0_high((double[FILTER_SIZE_HIGH]) {
+  0.00022537284, 0.0040148534, 0.037712848, 0.18679296, 0.48784651, 0.67182698, 0.48784651, 0.18679296, 0.037712848, 0.0040148534, 0.00022537284
+});
+FIRFilter<FILTER_SIZE_HIGH> f1_high((double[FILTER_SIZE_HIGH]) {
+  0.0012749092, 0.018169265, 0.12800244, 0.42266683, 0.55193874, -0, -0.55193874, -0.42266683, -0.12800244, -0.018169265, -0.0012749092
+});
+FIRFilter<FILTER_SIZE_HIGH> f2_high((double[FILTER_SIZE_HIGH]) {
+  0.0039348766, 0.042865198, 0.20730314, 0.33648781, -0.20275039, -0.77568129, -0.20275039, 0.33648781, 0.20730314, 0.042865198,0.0039348766
+});
 
 // samples of raw input
-RingBuffer<FILTER_BUFFER_SIZE> filterSamples;
-// samples with DC-offset removed, since the filter don't do a good job of that on their own
-// and the derivatives should be operating independently of any offset
-RingBuffer<FILTER_BUFFER_SIZE> acSamples;
+RingBuffer<FILTER_SIZE_LOW> filterSamples;
+
+// used to determine when a cycle has completed
+bool hasBeenNegative = false;
+uint32_t lastTimeDiff = 0;
+uint32_t lastNegToPosZeroCrossing = 0;
 
 // min/max number of samples to use for stability calculations
 #define STABILITY_MIN 1
-#define STABILITY_MAX 128
+#define STABILITY_MAX 150
 // for estimating signal frequency
-#define FREQUENCY_LOW 0.1
-#define FREQUENCY_HIGH 20.0
+#define FREQUENCY_LOW 0.01
+#define FREQUENCY_MID 20.0
+#define FREQUENCY_HIGH 400.0
 // slope cutoff for frequency cycle detection
-#define FREQUENCY_EPSILON 0.01
+#define FREQUENCY_EPSILON 0.1
 // cutoff magnitude for positive or negative
-#define EPSILON 0.0001
+#define COMPARISON_EPSILON 0.01
 
 RingBuffer<STABILITY_MAX> d0;
 RingBuffer<STABILITY_MAX> d1;
 RingBuffer<STABILITY_MAX> d2;
-//RingBuffer<STABILITY_MAX> d3;
 int d0_state = 0;
 int d1_state = 0;
 int d2_state = 0;
-//int d3_state = 0;
+
+int stabilityThreshold = STABILITY_MIN;
+double estimatedFrequency = FREQUENCY_HIGH;
+bool useHighFilter = false;
 
 static double to_double(uint32_t value) {
   double center = 1 << 11;
@@ -181,14 +188,15 @@ static double to_double(uint32_t value) {
 
 // only detect pos/neg when all samples agree (fully stable)
 // only switch it off once none of the samples match the current state
-static int update_state(const RingBuffer<STABILITY_MAX>& buffer, const int state, const int stabilityThreshold) {
-  int posCount = buffer.pos_count(EPSILON, stabilityThreshold);
-  int negCount = buffer.neg_count(EPSILON, stabilityThreshold);
+static int update_state(const RingBuffer<STABILITY_MAX>& buffer, const int state, const double epsilon, const int stabilityCount) {
+  // get the positive/negative counts of the last `stabilityCount` samples
+  int posCount = buffer.pos_count(epsilon, stabilityCount);
+  int negCount = buffer.neg_count(epsilon, stabilityCount);
 
-  double downPercentage = stabilityThreshold / (4.0*STABILITY_MAX); // ~0 to 0.25
+  double downPercentage = 0.25;
   double upPercentage = 1.0 - downPercentage;
-  int stabilityDown = stabilityThreshold * downPercentage;
-  int stabilityUp = max(1, stabilityThreshold * upPercentage);
+  int stabilityDown = stabilityCount * downPercentage;
+  int stabilityUp = max(1, stabilityCount * upPercentage);
 
   if (posCount >= stabilityUp) {
     return 1;
@@ -207,26 +215,15 @@ static int update_state(const RingBuffer<STABILITY_MAX>& buffer, const int state
   return state;
 }
 
-int stabilityThreshold = STABILITY_MAX;
-double estimatedFrequency = FREQUENCY_LOW;
-
-// used to determine when a cycle has completed
-bool hasBeenNegative = false;
-uint32_t lastTimeDiff = 0;
-uint32_t lastNegToPosZeroCrossing = 0;
-
-// degree of DC-removal -- closer to one means cleaner DC removal, but slower reaction time
-#define DC_REMOVAL_STRENGTH 0.99999
-// these are available elsewhere, but we're caching them as an optimization
-double lastSample = 0.0;
-double lastAcSample = 0.0;
-
 void core1_entry() {
-  // not sure why, but negating these is necessary to give expected result for sine input
-  // NOTE: this is not related to running on second core and was present before that change
-  d2.put(-f2.process(acSamples));
+  if (useHighFilter) {
+    d2.put(f2_high.process(filterSamples));
+  }
+  else {
+    d2.put(f2_low.process(filterSamples));
+  }
 
-  d2_state = update_state(d2, d2_state, stabilityThreshold);
+  d2_state = update_state(d2, d2_state, COMPARISON_EPSILON/stabilityThreshold/10.0, stabilityThreshold);
 
   bool equal = (d1_state != 0 && d2_state == d1_state);
   bool notEqual = (d1_state != 0 && d2_state != 0 && d2_state != d1_state);
@@ -249,24 +246,24 @@ static bool audioHandler(struct repeating_timer *t) {
 
   filterSamples.put(sample);
 
-  // simple DC-removal filter for derivative calculations
-  double acSample = sample - lastSample + DC_REMOVAL_STRENGTH * lastAcSample;
-  acSamples.put(acSample);
-  lastSample = sample;
-  lastAcSample = acSample;
-
   // run half of the filters on the other core
   multicore_reset_core1();
   multicore_launch_core1(core1_entry);
 
-  d0.put(f0.process(filterSamples));
-  d1.put(f1.process(acSamples));
+  if (useHighFilter) {
+    d0.put(f0_high.process(filterSamples));
+    d1.put(f1_high.process(filterSamples));
+  }
+  else {
+    d0.put(f0_low.process(filterSamples));
+    d1.put(f1_low.process(filterSamples));
+  }
 
   debugVal = d1.last();
 
   // perform comparisons
-  d0_state = update_state(d0, d0_state, stabilityThreshold);
-  d1_state = update_state(d1, d1_state, stabilityThreshold);
+  d0_state = update_state(d0, d0_state, COMPARISON_EPSILON, stabilityThreshold);
+  d1_state = update_state(d1, d1_state, COMPARISON_EPSILON/stabilityThreshold, stabilityThreshold);
 
   // output
   gpio_put(gatePins[0], d0_state == 1);
@@ -298,8 +295,10 @@ static bool audioHandler(struct repeating_timer *t) {
     }
   }
 
-  double frequencyFactor = 1.0 - min(1.0, max(0.0, (estimatedFrequency - FREQUENCY_LOW) / (FREQUENCY_HIGH - FREQUENCY_LOW))); // frequency inverse-lerp
-  double lerpFactor = frequencyFactor * frequencyFactor; // quadratic adjustment
+  useHighFilter = (estimatedFrequency >= FREQUENCY_HIGH);
+
+  double frequencyFactor = 1.0 - min(1.0, max(0.0, (estimatedFrequency - FREQUENCY_LOW) / (FREQUENCY_MID - FREQUENCY_LOW))); // frequency inverse-lerp
+  double lerpFactor = frequencyFactor * frequencyFactor * frequencyFactor; // cubic curve
   stabilityThreshold = STABILITY_MIN + (STABILITY_MAX - STABILITY_MIN) * lerpFactor; // stability count lerp
 
   return true;

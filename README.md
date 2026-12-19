@@ -64,6 +64,11 @@ there may be a point, below around 0.1 Hz, or 10 seconds per cycle, where the
 derivative values become too small, and the bottom six outputs will either
 stop responding to the signal, or produce unexpected results.
 
+On the flip side, the concavity/second-derivative outputs generally seem to
+track whether the signal is positive or negative for lower frequencies.  For
+sine inputs centered around 0V, this actually works nicely, but for more complex
+signals, they actually get more accurate at low-to-mid audio rates.
+
 It is additionally worth noting that Uncertainty's input only responds to signal
 values from -5V to +5V.  Whenever the input signal goes below -5V or above +5V,
 the signal will clip internally, generally resulting in altered gate length at
