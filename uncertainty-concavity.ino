@@ -232,7 +232,7 @@ void core1_entry() {
     d2.put(f2_low.process(filterSamples));
   }
 
-  d2_state = update_state(d2, d2_state, COMPARISON_EPSILON/stabilityThreshold/10.0, stabilityThreshold);
+  d2_state = update_state(d2, d2_state, COMPARISON_EPSILON/100.0, stabilityThreshold);
 
   bool equal = (d1_state != 0 && d2_state == d1_state);
   bool notEqual = (d1_state != 0 && d2_state != 0 && d2_state != d1_state);
@@ -272,7 +272,7 @@ static bool audioHandler(struct repeating_timer *t) {
 
   // perform comparisons
   d0_state = update_state(d0, d0_state, COMPARISON_EPSILON, stabilityThreshold);
-  d1_state = update_state(d1, d1_state, COMPARISON_EPSILON/stabilityThreshold, stabilityThreshold);
+  d1_state = update_state(d1, d1_state, COMPARISON_EPSILON/20.0, stabilityThreshold);
 
   // output
   gpio_put(gatePins[0], d0_state == 1);

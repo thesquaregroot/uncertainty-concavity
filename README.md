@@ -79,6 +79,25 @@ to put it within the -5V to +5V range.
 
 ## Use Cases
 
+### Joystick Movement Gates
+
+The first derivative outputs are especially useful with a joystick.  For
+example, patch the Y output of the joystick into the input of Uncertainty. When
+you move the joystick up, the output 3 will go high since the signal is
+increasing.  Stop moving and output 3 will go low.  Start moving it downward and
+output 4 will go high as the signal is decreasing.  These outputs can be used in
+addition to the first two outputs which will go high when output is positive or
+negative.
+
+At typical joystick movement rates, outputs 5 and 6 will simply be the reverse
+of outputs 1 and 2, rather than truly tracking the second derivative.  But this
+provides a simplified interpretation of outputs 7 and 8.  When the input is
+positive, the outputs 3 and 8 will generally be in sync; the same with 4 and 7.
+When the input is negative, this changes to outputs 3 and 7 being synced along with 4
+and 8.  Depending on how intentionally or unintentionally this is employed, this
+could be used for unexpected changes in rhythm, or as a controlled transition
+mechanism.
+
 ### Comparator With Extras
 
 Since the top two outputs are essentially just comparing the input signal
