@@ -215,6 +215,10 @@ static int update_state(const RingBuffer<STABILITY_MAX>& buffer, const int state
   return state;
 }
 
+inline double inverse_lerp(double a, double b, double value) {
+  return min(1.0, max(0.0, (value - a) / (b - a) ) );
+}
+
 void core1_entry() {
   if (useHighFilter) {
     d2.put(f2_high.process(filterSamples));
@@ -297,9 +301,9 @@ static bool audioHandler(struct repeating_timer *t) {
 
   useHighFilter = (estimatedFrequency >= FREQUENCY_HIGH);
 
-  double frequencyFactor = 1.0 - min(1.0, max(0.0, (estimatedFrequency - FREQUENCY_LOW) / (FREQUENCY_MID - FREQUENCY_LOW))); // frequency inverse-lerp
+  double frequencyFactor = 1.0 - inverse_lerp(FREQUENCY_LOW, FREQUENCY_MID, estimatedFrequency);
   double lerpFactor = frequencyFactor * frequencyFactor * frequencyFactor; // cubic curve
-  stabilityThreshold = STABILITY_MIN + (STABILITY_MAX - STABILITY_MIN) * lerpFactor; // stability count lerp
+  stabilityThreshold = lerp(STABILITY_MIN, STABILITY_MAX, lerpFactor);
 
   return true;
 }
