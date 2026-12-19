@@ -165,6 +165,7 @@ uint32_t lastNegToPosZeroCrossing = 0;
 #define FREQUENCY_LOW 0.01
 #define FREQUENCY_MID 20.0
 #define FREQUENCY_HIGH 400.0
+#define FILTER_TRANSITION_OFFSET 50.0
 // slope cutoff for frequency cycle detection
 #define FREQUENCY_EPSILON 0.1
 // cutoff magnitude for positive or negative
@@ -299,7 +300,10 @@ static bool audioHandler(struct repeating_timer *t) {
     }
   }
 
-  useHighFilter = (estimatedFrequency >= FREQUENCY_HIGH);
+  // schmitt trigger of sorts to transistion between filters
+  // by transitioning up and down at difference frequencies we prevent some instability
+  // there is a noticeable click however, especially when transistioning down, but other methods didn't fare any better and had other downsides
+  useHighFilter = useHighFilter ? (estimatedFrequency >= FREQUENCY_HIGH - FILTER_TRANSITION_OFFSET) : (estimatedFrequency >= FREQUENCY_HIGH + FILTER_TRANSITION_OFFSET);
 
   double frequencyFactor = 1.0 - inverse_lerp(FREQUENCY_LOW, FREQUENCY_MID, estimatedFrequency);
   double lerpFactor = frequencyFactor * frequencyFactor * frequencyFactor; // cubic curve
