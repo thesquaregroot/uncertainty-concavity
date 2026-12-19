@@ -161,11 +161,15 @@ uint32_t lastNegToPosZeroCrossing = 0;
 // min/max number of samples to use for stability calculations
 #define STABILITY_MIN 1
 #define STABILITY_MAX 150
-// for estimating signal frequency
-#define FREQUENCY_LOW 0.01
-#define FREQUENCY_MID 20.0
-#define FREQUENCY_HIGH 400.0
-#define FILTER_TRANSITION_OFFSET 50.0
+#define STABILITY_FREQUENCY_LOW 0.01
+#define STABILITY_FREQUENCY_HIGH 200.0
+// for filter transitions (frequency to switch for low to high or high to low)
+// by transitioning up and down at different frequencies we prevent instability at the transition point
+// there is a noticeable click however, especially when transistioning down, but other methods didn't fare any better and had other downsides
+// these frequencies were chosen under the assumption that the module is generally being used at audio ratio or sub-audio rate, but not both
+// so the click might happen when changing "modes" but then not again for that use
+#define FILTER_TRANSITION_UP 400.0
+#define FILTER_TRANSITION_DOWN 10.0
 // slope cutoff for frequency cycle detection
 #define FREQUENCY_EPSILON 0.1
 // cutoff magnitude for positive or negative
@@ -179,7 +183,7 @@ int d1_state = 0;
 int d2_state = 0;
 
 int stabilityThreshold = STABILITY_MIN;
-double estimatedFrequency = FREQUENCY_HIGH;
+double estimatedFrequency = STABILITY_FREQUENCY_HIGH;
 bool useHighFilter = false;
 
 static double to_double(uint32_t value) {
@@ -301,12 +305,11 @@ static bool audioHandler(struct repeating_timer *t) {
   }
 
   // schmitt trigger of sorts to transistion between filters
-  // by transitioning up and down at difference frequencies we prevent some instability
-  // there is a noticeable click however, especially when transistioning down, but other methods didn't fare any better and had other downsides
-  useHighFilter = useHighFilter ? (estimatedFrequency >= FREQUENCY_HIGH - FILTER_TRANSITION_OFFSET) : (estimatedFrequency >= FREQUENCY_HIGH + FILTER_TRANSITION_OFFSET);
+  useHighFilter = useHighFilter ? (estimatedFrequency > FILTER_TRANSITION_DOWN) : (estimatedFrequency > FILTER_TRANSITION_UP);
 
-  double frequencyFactor = 1.0 - inverse_lerp(FREQUENCY_LOW, FREQUENCY_MID, estimatedFrequency);
-  double lerpFactor = frequencyFactor * frequencyFactor * frequencyFactor; // cubic curve
+  double frequencyFactor = 1.0 - inverse_lerp(STABILITY_FREQUENCY_LOW, STABILITY_FREQUENCY_HIGH, estimatedFrequency);
+  double lerpFactor = frequencyFactor * frequencyFactor; // quadra
+  lerpFactor *= lerpFactor; // quartic curve
   stabilityThreshold = lerp(STABILITY_MIN, STABILITY_MAX, lerpFactor);
 
   return true;
