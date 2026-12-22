@@ -14,10 +14,10 @@ using namespace std;
 
 // number of output gates
 #define NUM_GATES 8
-#define MILLISECONDS_IN_SECOND 1000000.0
+#define MICROSECONDS_IN_SECOND 1000000.0
 #define TARGET_SAMPLE_RATE 40000
-#define TIMER_INTERVAL ((int)(MILLISECONDS_IN_SECOND/TARGET_SAMPLE_RATE))
-#define SAMPLE_RATE (MILLISECONDS_IN_SECOND/TIMER_INTERVAL)
+#define TIMER_INTERVAL ((int)(MICROSECONDS_IN_SECOND/TARGET_SAMPLE_RATE))
+#define SAMPLE_RATE (MICROSECONDS_IN_SECOND/TIMER_INTERVAL)
 
 // ADC input pin
 int inputPin = 26;
@@ -290,7 +290,7 @@ static bool audioHandler(struct repeating_timer *t) {
     // assume time elapsed is one full period of the highest frequency component
     lastTimeDiff = time - lastNegToPosZeroCrossing;
     lastNegToPosZeroCrossing = time;
-    estimatedFrequency = MILLISECONDS_IN_SECOND / lastTimeDiff;
+    estimatedFrequency = MICROSECONDS_IN_SECOND / lastTimeDiff;
     hasBeenNegative = false;
   }
   else {
@@ -300,7 +300,7 @@ static bool audioHandler(struct repeating_timer *t) {
     uint32_t timeDiff = time - lastNegToPosZeroCrossing;
     if (timeDiff > lastTimeDiff) {
       // it's been too long, update estimated frequency anyway
-      estimatedFrequency = MILLISECONDS_IN_SECOND / timeDiff;
+      estimatedFrequency = MICROSECONDS_IN_SECOND / timeDiff;
     }
   }
 
