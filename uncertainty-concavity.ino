@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Andrew Groot
+//
 // Adapted from https://github.com/oamodular/uncertainty/blob/main/software/stable/uncertainty/uncertainty.ino
 // Original license: https://github.com/oamodular/uncertainty/blob/main/LICENSE.md
 // License for this code: https://creativecommons.org/licenses/by-sa/4.0/
